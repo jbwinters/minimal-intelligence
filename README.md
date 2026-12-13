@@ -1,4 +1,6 @@
-# Switchboard
+# Switchboard — Two agents, four signals, 17 weights
+
+[Read the study](STUDY.md) · [Try the demos](#try-it-offline) · [C controller](pocket/README.md) · [Reproduce the results](REPRODUCE.md)
 
 How small can a neural network be and still explore an unfamiliar maze, communicate what it finds and adapt when the rules change?
 
