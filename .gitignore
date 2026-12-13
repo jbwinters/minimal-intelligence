@@ -1,0 +1,32 @@
+# Environments, local settings and caches
+.venv/
+venv/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.DS_Store
+.idea/
+.vscode/
+node_modules/
+
+# Native builds, browser output and interrupted training runs
+build/
+dist/
+*.so
+*.o
+*.dylib
+*.exe
+pocket-demo
+playwright-report/
+test-results/
+*.log
+*.pending
+*.progress
+
+# Published experiment weights and results are intentional. Use this for new work.
+runs/

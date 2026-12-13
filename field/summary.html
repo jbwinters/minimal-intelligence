@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>How small is enough? · Switchboard</title>
+    <style>
+      :root {
+        --ink: #183931;
+        --leaf: #0d6848;
+        --muted: #4c6258;
+        --line: #cdd6c9;
+        --paper: #f6f4ec;
+        --card: #fffef9;
+        --mono: ui-monospace, 'Cascadia Code', monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--paper);
+        margin: 0;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        color: var(--ink);
+      }
+      main {
+        width: min(1020px, 94%);
+        margin: 22px auto 42px;
+      }
+      header,
+      .line,
+      nav,
+      .models,
+      .row,
+      .inspect {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header,
+      .line {
+        justify-content: space-between;
+      }
+      header {
+        padding: 0 0 13px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 20px;
+      }
+      header,
+      .caps,
+      label,
+      .count {
+        font: 600 11px/1.5 var(--mono);
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-transform: uppercase;
+      }
+      nav {
+        gap: 16px;
+      }
+      a {
+        color: var(--leaf);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 4px;
+      }
+      a:hover {
+        color: #082c22;
+      }
+      nav a {
+        text-transform: none;
+        font: 600 14px system-ui;
+        letter-spacing: 0;
+      }
+      h1,
+      h2,
+      p,
+      h3 {
+        margin: 0;
+      }
+      h1 {
+        font: 580 clamp(34px, 4.6vw, 54px)/1.1 system-ui;
+        letter-spacing: -0.055em;
+      }
+      h2 {
+        font: 630 20px/1.2 system-ui;
+        letter-spacing: -0.03em;
+      }
+      p {
+        color: var(--muted);
+      }
+      .lead {
+        font-size: 16px;
+        max-width: 800px;
+        line-height: 1.5;
+        margin: 10px 0 18px;
+      }
+      section,
+      article {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        padding: 19px 21px;
+      }
+      .filters {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      label {
+        display: grid;
+        gap: 3px;
+      }
+      select {
+        font: 560 14px system-ui;
+        min-height: 37px;
+        color: var(--ink);
+        border: 1px solid #bac8bb;
+        padding: 5px 10px;
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        max-width: 100%;
+      }
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #236cb9;
+        outline-offset: 2px;
+      }
+      #answer {
+        font-weight: 650;
+        letter-spacing: -0.025em;
+        font-size: 20px;
+        max-width: 420px;
+      }
+      .models {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 15px 0 0;
+      }
+      .model {
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        display: grid;
+        gap: 5px;
+        min-width: 0;
+      }
+      .model.selected {
+        background: #eef4e8;
+        border-color: #829e83;
+      }
+      .model .name {
+        font-weight: 650;
+        font-size: 14px;
+      }
+      .value {
+        font-size: clamp(25px, 3.1vw, 33px);
+        font-weight: 610;
+        line-height: 1.1;
+        letter-spacing: -0.045em;
+        font-variant-numeric: tabular-nums;
+      }
+      .label {
+        font: 600 11px/1.55 var(--mono);
+        color: var(--muted);
+      }
+      .model .desc {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .model .name::before,
+      .point::before {
+        content: '';
+        width: 10px;
+        height: 10px;
+        background: var(--series);
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 7px;
+      }
+      .note {
+        font-size: 13px;
+        margin-top: 10px;
+        line-height: 1.5;
+      }
+      .chart {
+        margin-top: 17px;
+        border-top: 1px solid var(--line);
+        padding-top: 15px;
+      }
+      #plot {
+        display: block;
+        width: 100%;
+        height: 260px;
+        cursor: crosshair;
+        touch-action: pan-y;
+      }
+      .inspect {
+        gap: 8px 19px;
+        justify-content: center;
+        font: 600 13px/1.5 var(--mono);
+      }
+      .point {
+        white-space: nowrap;
+      }
+      input {
+        display: block;
+        width: 100%;
+        margin: 12px 0;
+        accent-color: var(--leaf);
+        cursor: pointer;
+      }
+      #marker {
+        font: 600 14px var(--mono);
+      }
+      .reading {
+        margin-top: 10px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      article {
+        display: grid;
+        align-content: start;
+        gap: 8px;
+      }
+      article a {
+        font-weight: 650;
+      }
+      article .caps {
+        color: var(--leaf);
+      }
+      footer {
+        margin-top: 15px;
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+      @media (max-width: 700px) {
+        .reading {
+          grid-template-columns: 1fr;
+        }
+        section,
+        article {
+          padding: 14px;
+        }
+        .line {
+          gap: 8px;
+        }
+        .models {
+          gap: 5px;
+        }
+        .model {
+          padding: 10px 7px;
+        }
+        .model .desc {
+          font-size: 12px;
+        }
+        .model .name {
+          font-size: 12px;
+        }
+        .model .name::before {
+          width: 7px;
+          height: 7px;
+          margin-right: 3px;
+        }
+        .value {
+          font-size: clamp(18px, 5.2vw, 27px);
+        }
+        .label {
+          font-size: 10px;
+        }
+        .inspect {
+          font-size: 11px;
+          gap: 8px;
+        }
+        #answer {
+          font-size: 18px;
+        }
+        #plot {
+          height: 226px;
+        }
+        .filters {
+          gap: 10px;
+          max-width: 100%;
+        }
+        select {
+          font-size: 13px;
+          padding: 7px 4px;
+        }
+        nav {
+          gap: 14px;
+        }
+        .point::before {
+          width: 7px;
+          height: 7px;
+          margin-right: 4px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        #marker {
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 375px) {
+        .model {
+          padding: 8px 5px;
+        }
+        .model .name {
+          font-size: 11px;
+        }
+        .model .desc {
+          font-size: 11px;
+        }
+        .filters {
+          gap: 6px;
+        }
+        select {
+          font-size: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span>Switchboard / Research</span>
+        <nav>
+          <a href="field.html">Maze lab</a><a href="meaning.html">Language lab</a
+          ><a href="STUDY.md">Full report</a>
+        </nav>
+      </header>
+      <h1>How small is enough?</h1>
+      <p class="lead">
+        Two agents explore different mazes and try to agree on four signals. Both must escape. On
+        round 33, every signal needs a new interpretation. Compare the smallest networks we trained
+        and decide how much time they get to recover.
+      </p>
+      <section>
+        <div class="line">
+          <div class="filters">
+            <label
+              >Measure<select id="period">
+                <option value="0">All 64 rounds</option>
+                <option value="1">Last 32 rounds</option>
+                <option value="2" selected>Last 8 rounds</option>
+              </select></label
+            >
+            <label
+              >Target<select id="target">
+                <option>70%</option>
+                <option>75%</option>
+                <option>80%</option>
+                <option>85%</option>
+                <option selected>90%</option>
+                <option>95%</option>
+                <option>97%</option>
+                <option>99%</option>
+              </select></label
+            >
+          </div>
+          <div id="answer" role="status"></div>
+        </div>
+        <div class="models" id="cards"></div>
+        <p class="note">
+          Each percentage measures joint escapes. The range is a 95% bootstrap interval over 3,840
+          team histories. The target uses the measured rate. Byte counts include only the packed
+          weights and header.
+        </p>
+        <div class="chart">
+          <div class="line">
+            <h2>Learning a shared code</h2>
+            <span id="marker"></span>
+          </div>
+          <svg
+            id="plot"
+            role="img"
+            aria-label="Joint success by round. All three models learn, drop after the change and recover."
+          ></svg>
+          <div class="inspect" id="inspect" aria-live="polite"></div>
+          <input
+            type="range"
+            id="round"
+            min="1"
+            max="64"
+            step="1"
+            value="33"
+            aria-label="Inspect a round"
+          />
+          <p class="note">
+            Drag the slider or select the plot to inspect one round. Lines show individual rounds
+            without smoothing. Shading shows the selected scoring period. The dashed line shows the
+            target.
+          </p>
+        </div>
+      </section>
+      <div class="reading">
+        <article>
+          <span class="caps">01 / Navigation and communication</span>
+          <h2>What fits in ten bytes?</h2>
+          <p>
+            The 17-weight controller writes one bit per tile. Each agent also uses 14 bytes of
+            private state in C. Scramble the signals or hide the feedback to see what changes.
+          </p>
+          <a href="field.html">Run the agents in new mazes →</a>
+        </article>
+        <article>
+          <span class="caps">02 / Next-token prediction</span>
+          <h2>Can one bit change its mind?</h2>
+          <p>
+            A separate six-weight language model learned when to follow or avoid a stranger’s
+            signal. Change the value of one bit and see how an old belief can block new evidence.
+          </p>
+          <a href="meaning.html">Inspect the six-event model →</a>
+        </article>
+      </div>
+      <footer>
+        These are controlled tasks with supplied sensors, memory and message structure. The sizes
+        describe tested implementations. They cannot establish a universal minimum for intelligence
+        or fluent speech. <a href="REPRODUCE.md">Reproduction notes</a> ·
+        <a href="motion/boundary.json">Measurements</a> · <a href="pocket/agent.h">C header</a>
+      </footer>
+    </main>
+    <script>
+      const data = __DATA__;
+      const colors = ['#ac482e', '#137652', '#445fac'];
+      const get = (id) => document.getElementById(id);
+      const percent = (v) => (100 * v).toFixed(2) + '%';
+      const here = () => Number(get('round').value) - 1;
+      const rates = data.rows.map((r) => r.wins.map((w) => w / data.n));
+      const plot = get('plot');
+      function draw() {
+        const j = Number(get('period').value);
+        const from = [0, 32, 56][j];
+        const target = parseInt(get('target').value, 10) / 100;
+        const means = rates.map((a) => a.slice(from).reduce((x, y) => x + y) / (64 - from));
+        const first = means.findIndex((r) => r >= target);
+        get('answer').textContent =
+          first < 0
+            ? 'No tested size reaches ' + percent(target).replace('.00', '')
+            : 'Smallest passing size · ' + data.rows[first].size + ' weights';
+        get('cards').innerHTML = data.rows
+          .map((r, i) => {
+            const ci = r.intervals[j].map((v) => (v * 100).toFixed(2)).join('–') + '%';
+            return (
+              '<div class="model ' +
+              (i === first ? 'selected' : '') +
+              '" style="--series:' +
+              colors[i] +
+              '">' +
+              '<span class="name">' +
+              r.size +
+              ' weights</span><span class="value">' +
+              percent(means[i]) +
+              '</span><span class="label">' +
+              ci +
+              '</span><span class="desc">' +
+              r.bytes +
+              ' bytes · ' +
+              (r.tiles === 0 ? 'no marks' : r.tiles === 1 ? '1 bit per tile' : '2 bits per tile') +
+              '</span></div>'
+            );
+          })
+          .join('');
+        const k = here();
+        const w = plot.clientWidth,
+          h = plot.clientHeight;
+        if (w < 10) return;
+        const left = 40,
+          right = w - 12,
+          top = 34,
+          bottom = h - 28;
+        const x = (i) => left + ((right - left) * i) / 63,
+          y = (v) => bottom - (bottom - top) * v;
+        const txt = (a, b, s, align = 'middle', c = '#4c6258') =>
+          '<text x="' +
+          a +
+          '" y="' +
+          b +
+          '" font-family="system-ui" font-size="11" fill="' +
+          c +
+          '" text-anchor="' +
+          align +
+          '">' +
+          s +
+          '</text>';
+        const line = (a, b, c, d, color, dots = '') =>
+          '<line x1="' +
+          a +
+          '" y1="' +
+          b +
+          '" x2="' +
+          c +
+          '" y2="' +
+          d +
+          '" stroke="' +
+          color +
+          '" stroke-dasharray="' +
+          dots +
+          '"/>';
+        const mid = x(31.5),
+          active = x(Math.max(0, from - 0.5));
+        let svg =
+          '<rect x="' +
+          active +
+          '" y="' +
+          top +
+          '" width="' +
+          (right - active) +
+          '" height="' +
+          (bottom - top) +
+          '" fill="#e8f0e3"/>';
+        for (const q of [0, 0.25, 0.5, 0.75, 1]) {
+          svg +=
+            line(left, y(q), right, y(q), '#d7ddd0') +
+            txt(left - 6, y(q) + 4, q * 100 + '%', 'end');
+        }
+        for (const n of w < 550 ? [1, 16, 32, 48, 64] : [1, 8, 16, 24, 32, 40, 48, 56, 64])
+          svg += txt(x(n - 1), bottom + 18, n);
+        svg +=
+          line(mid, top, mid, bottom, '#714732', '3 3') +
+          txt(mid, 19, 'Hidden change', 'middle', '#8c4028');
+        svg += line(left, y(target), right, y(target), '#728a80', '6 4');
+        svg += line(x(k), top, x(k), bottom, '#193932');
+        for (let i = 2; i >= 0; i--) {
+          const path = rates[i].map((q, t) => (t ? 'L' : 'M') + x(t) + ' ' + y(q)).join(' ');
+          svg +=
+            '<path d="' +
+            path +
+            '" fill="none" stroke="' +
+            colors[i] +
+            '" stroke-width="2.4" stroke-linejoin="round"/>';
+        }
+        rates.forEach(
+          (r, i) =>
+            (svg +=
+              '<circle cx="' +
+              x(k) +
+              '" cy="' +
+              y(r[k]) +
+              '" r="4" stroke="#fffef9" stroke-width="1.5" fill="' +
+              colors[i] +
+              '"/>'),
+        );
+        plot.innerHTML = svg;
+        get('marker').textContent = 'Round ' + (k + 1) + ' / 64';
+        get('inspect').innerHTML = data.rows
+          .map(
+            (r, i) =>
+              '<span class="point" style="--series:' +
+              colors[i] +
+              '">' +
+              r.size +
+              ' · ' +
+              percent(rates[i][k]) +
+              '</span>',
+          )
+          .join('');
+      }
+      plot.onpointerdown = (e) => {
+        const box = plot.getBoundingClientRect();
+        get('round').value = 1 + Math.round(((e.clientX - box.left - 40) / (box.width - 52)) * 63);
+        draw();
+      };
+      for (const id of ['period', 'target', 'round']) get(id).oninput = draw;
+      window.addEventListener('resize', draw);
+      draw();
+    </script>
+  </body>
+</html>

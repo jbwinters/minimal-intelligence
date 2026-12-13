@@ -1,0 +1,9 @@
+# Repairing a frozen convention
+
+The winner on stable histories is a monotone column reservation. It cannot unlearn. Its final-eight performance under a complete remapping was below one percent. Is that a limit of the criterion used to select it or a limit of the local update family?
+
+1. Exhaust the same binary class on new training histories with a complete unannounced change after 32 rounds. Optimize total reward across the 32 original and 32 revised decisions. Also compute the achievable training frontier over both blocks and the best minimum block score. Confirm on new queries and fresh relative orderings.
+2. Check a mechanistic fix suggested by the stable gate. Once a word has succeeded, the chosen column has exactly one remaining eligible row. Both partners can detect a failure of such a commitment by pooling one column **before** updating. Clear the whole matrix on such a failure. Include a rule that clears after any failure, and an extra-bit-per-cell design with local flags for successful reservations instead of pooling. These are engineered interventions. Count the extra operation separately.
+3. Test clean stable, full and partial changes, a new receiver and shared erroneous acknowledgements. New partners and wrong feedback can desynchronize internal states. Treat this as a stress test. Hold queries fixed across the candidate policies. Repeat the clean change and unreliability tests in paired mazes using a separate bank of private picture lists. Score the post-change block separately from the first.
+
+Use the previous 5-coefficient choice, the binary rule selected on the changing process and the learned 17- and 25-weight writers as comparisons. Measure 32 decisions before and 32 after, and the final 8. No contact or outstanding message carries across a round boundary. A fresh receiver and an altered dictionary are different conditions.

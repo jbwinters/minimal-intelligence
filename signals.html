@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Signal lab · Switchboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --bg: #0b1416;
+      --fg: #ebf4ef;
+      --muted: #a3b9b6;
+      --green: #baf79b;
+      --rule: #324545;
+      --blue: #95d3ff;
+      --bad: #ffb397;
+    }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      margin: 0;
+    }
+    main {
+      max-width: 1060px;
+      width: 94%;
+      margin: 28px auto;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 51px);
+      font-weight: 530;
+      letter-spacing: -0.055em;
+      line-height: 1.25;
+    }
+    h2 {
+      font-size: 21px;
+      font-weight: 530;
+      letter-spacing: -0.02em;
+    }
+    p,
+    footer,
+    small {
+      color: var(--muted);
+    }
+    small,
+    .mono,
+    label,
+    .message b {
+      font:
+        12px/1.4 ui-monospace,
+        monospace;
+      letter-spacing: 0.04em;
+    }
+    .flex,
+    .controls,
+    .heading,
+    .message,
+    .choices,
+    .details {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .heading {
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    a {
+      color: var(--green);
+      text-underline-offset: 4px;
+    }
+    .controls {
+      margin: 20px 0;
+      align-items: flex-end;
+    }
+    label {
+      color: var(--muted);
+      min-width: 0;
+    }
+    button,
+    select,
+    .tab,
+    .item {
+      background: #172528;
+      color: var(--fg);
+      border: 1px solid var(--rule);
+      border-radius: 9px;
+      padding: 9px 13px;
+      font: 14px/1.4 system-ui;
+      cursor: pointer;
+    }
+    select {
+      display: block;
+      margin-top: 6px;
+      max-width: 100%;
+    }
+    button:hover,
+    select:hover {
+      border-color: var(--blue);
+    }
+    input {
+      accent-color: var(--green);
+    }
+    .card {
+      background: #111d1f;
+      border: 1px solid var(--rule);
+      padding: 18px 20px;
+      border-radius: 17px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 10px;
+    }
+    .item {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 7px;
+      min-width: 0;
+      cursor: default;
+      padding: 10px 7px;
+      background: #152428;
+    }
+    button.item {
+      cursor: pointer;
+    }
+    .item svg {
+      display: block;
+      width: 100%;
+      max-width: 78px;
+    }
+    .item b {
+      font:
+        12px/1.2 ui-monospace,
+        monospace;
+      color: var(--muted);
+    }
+    .item.active {
+      border: 2px solid var(--green);
+      padding: 9px 6px;
+      background: #21382c;
+    }
+    .active b,
+    .good,
+    .green {
+      color: var(--green);
+    }
+    .item.error {
+      border-color: var(--bad);
+      background: #412825;
+    }
+    .error b,
+    .bad {
+      color: var(--bad);
+    }
+    .item.answer {
+      border: 1px dashed var(--green);
+    }
+    .item.match {
+      border-color: #889ca6;
+    }
+    .message {
+      padding: 16px 0;
+      justify-content: space-between;
+    }
+    .message b {
+      background: var(--green);
+      color: #1b321b;
+      border-radius: 9px;
+      font-size: 20px;
+      display: block;
+      text-align: center;
+      padding: 6px;
+      min-width: 42px;
+    }
+    #tokens {
+      display: flex;
+      gap: 6px;
+    }
+    .choices {
+      gap: 4px;
+    }
+    .choices button {
+      min-width: 40px;
+    }
+    .choices button[aria-pressed='true'] {
+      background: #d2e7fb;
+      color: #122135;
+    }
+    #hint {
+      font-size: 14px;
+      flex: 1;
+      min-width: 200px;
+    }
+    .details {
+      margin: 18px 0 5px;
+      align-items: start;
+      gap: 20px;
+    }
+    .details div {
+      flex: 1;
+      min-width: 230px;
+    }
+    footer {
+      border-top: 1px solid var(--rule);
+      margin-top: 20px;
+      padding: 16px 0;
+      font-size: 13px;
+    }
+    @media (max-width: 760px) {
+      .grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+      }
+      .item svg {
+        max-width: 65px;
+      }
+      .controls {
+        gap: 8px;
+      }
+      .card {
+        padding: 12px;
+      }
+      .message {
+        align-items: start;
+      }
+      .choices {
+        width: 100%;
+      }
+      .choices button {
+        flex: auto;
+        min-width: 0;
+        padding: 8px;
+      }
+      .heading {
+        gap: 5px;
+      }
+      main {
+        margin: 16px auto;
+      }
+      .item b {
+        font-size: 11px;
+      }
+    }
+  </style>
+  <main>
+    <div class="heading">
+      <small>MINIMUM VIABLE INTELLIGENCE &nbsp;/&nbsp; EXPERIMENT 03</small
+      ><a href="index.html">Maze replay ↗</a>
+    </div>
+    <h1>How many symbols are enough?</h1>
+    <p>
+      Pick a switch for the scout to describe. The listener sees the same eight patterns in a
+      different order.
+    </p>
+    <div class="controls">
+      <label>World<select id="world"></select></label>
+      <label
+        >Training seed<select id="pair">
+          <option>0</option>
+          <option>1</option>
+          <option>2</option>
+        </select></label
+      >
+      <label
+        >Listener<select id="partner">
+          <option>Trained together</option>
+          <option>Different seed</option>
+        </select></label
+      >
+      <label
+        >Independent pixel flips<select id="noise">
+          <option>0%</option>
+          <option>5%</option>
+        </select></label
+      >
+      <button id="flip">Use changed target</button><button id="fail">Show a collision</button>
+    </div>
+    <section class="card">
+      <div class="heading">
+        <h2>Scout</h2>
+        <small id="from"></small>
+      </div>
+      <div id="sender" class="grid"></div>
+      <div class="message">
+        <div class="choices" id="modes" role="group" aria-label="Number of symbols"></div>
+        <div id="tokens" aria-label="Message"></div>
+        <p id="hint"></p>
+      </div>
+      <div class="heading">
+        <h2>Listener</h2>
+        <strong id="result" aria-live="polite"></strong>
+      </div>
+      <div id="listener" class="grid"></div>
+    </section>
+    <div class="details">
+      <div>
+        <small>WHAT CROSSES THE CHANNEL</small>
+        <p id="channel"></p>
+      </div>
+      <div>
+        <small>WHAT TO LOOK FOR</small>
+        <p id="tip"></p>
+      </div>
+    </div>
+    <footer>
+      Runs the learned communication functions locally on the selected pattern. You choose the
+      target in place of the scout's maze search. The code has eight symbols, numbered 0–7. A and B
+      numbers are local positions, never transmitted. The outlined listener tile shows its pick. A
+      dashed outline marks the correct alternative on a miss. <a href="VISION.md">Study notes</a>
+    </footer>
+  </main>
+  <script src="signals-data.js"></script>
+  <script>
+    const el = (id) => document.getElementById(id);
+    const [world, pair, partner, noise] = ['world', 'pair', 'partner', 'noise'].map(el);
+    const names = ['1', '2', '3', '4', 'Short', 'Rank'];
+    let length = 1,
+      selected = 0;
+    for (let i = 0; i < lab.worlds.length; i += 2) world.add(new Option('#' + lab.worlds[i].seed));
+    const sample = () => lab.worlds[world.selectedIndex * 2 + noise.selectedIndex];
+    const encode = (net, bits, n) =>
+      Array.from({ length: n }, (_, i) => net.send[(bits >>> (i * 4)) & 15]);
+    const score = (net, bits, packet) =>
+      packet.reduce((v, k, i) => v + net.listen[(bits >>> (i * 4)) & 15][k], 0);
+    const order = (palette) => [...palette].sort((x, y) => x.bits - y.bits);
+    function glyph(bits) {
+      let s = '<svg viewBox="0 0 40 40" aria-hidden="true">';
+      for (let j = 0; j < 16; j++)
+        s +=
+          '<rect x="' +
+          ((j % 4) * 10 + 0.6) +
+          '" y="' +
+          (Math.floor(j / 4) * 10 + 0.6) +
+          '" width="8.8" height="8.8" rx="1.6" fill="' +
+          ((bits >> j) & 1 ? '#daefe7' : '#30464b') +
+          '"/>';
+      return s + '</svg>';
+    }
+    function render() {
+      const { a, b } = sample(),
+        target = a[selected],
+        S = lab.agents[pair.selectedIndex],
+        R = lab.agents[(pair.selectedIndex + partner.selectedIndex) % 3];
+      const rank = length === 6,
+        short = length === 5;
+      partner.disabled = rank;
+      let n = short ? 4 : length;
+      if (short) {
+        for (let k = 1; k < 4; k++) {
+          const test = encode(S, target.bits, k);
+          if (
+            a.every((x) => x === target || score(S, x.bits, test) < score(S, target.bits, test))
+          ) {
+            n = k;
+            break;
+          }
+        }
+      }
+      const code = (x) => (rank ? [order(a).indexOf(x)] : encode(S, x.bits, n));
+      const msg = code(target);
+      const scores = b.map((x) => score(R, x.bits, msg));
+      const pick = rank ? order(b)[msg[0]] : b[scores.indexOf(Math.max(...scores))];
+      const answer = b.find((x) => x.identity === target.identity);
+      const good = pick === answer;
+      const aliases = a.filter((x) => String(code(x)) === String(msg)).length;
+      el('tokens').innerHTML = msg.map((k) => '<b>' + k + '</b>').join('');
+      el('from').textContent =
+        'Target A' +
+        (selected + 1) +
+        ' · ' +
+        target.bits.toString(16).padStart(4, '0').toUpperCase();
+      el('result').className = good ? 'good' : 'bad';
+      el('result').textContent =
+        (good ? 'Correct' : 'Miss') +
+        ' · chose B' +
+        (b.indexOf(pick) + 1) +
+        (good ? '' : ' · needed B' + (b.indexOf(answer) + 1));
+      el('hint').textContent = rank
+        ? 'One position in a sorted list.'
+        : aliases > 1
+          ? aliases + ' patterns send this sequence at this length.'
+          : 'Only this pattern sends that sequence at this length.';
+      el('channel').textContent = rank
+        ? 'A supplied rule sorts each set by binary value and sends the target’s rank. Small visual changes can reorder many tiles.'
+        : short
+          ? 'The sender stops when its own decoder can pick the target uniquely. The listener may see something else.'
+          : 'Each row of four pixels produces one symbol. The sender learned its code from identification rewards. The listener adds the scores for the received symbols.';
+      el('tip').textContent = rank
+        ? 'Toggle pixel flips and compare the two orderings. The agents have no way to check whether their rankings agree.'
+        : aliases > 1
+          ? n === 4
+            ? 'Two or more switches still share a code after all four rows. Try Rank or change the training seed.'
+            : 'The scout would send the same symbols for more than one switch. Try a longer message or a different training seed.'
+          : good
+            ? 'Switch to a listener trained separately or shorten the message. Check whether the same symbols still work.'
+            : 'Even a unique message can fail when the agents learned different codes or see different versions of a pattern.';
+      for (const [id, items] of [
+        ['sender', a],
+        ['listener', b],
+      ]) {
+        const box = el(id);
+        box.replaceChildren();
+        items.forEach((x, i) => {
+          const send = id === 'sender',
+            tile = document.createElement(send ? 'button' : 'div');
+          tile.className = 'item';
+          if (send) {
+            tile.onclick = () => {
+              selected = i;
+              render();
+              el('sender').children[i].focus({ preventScroll: true });
+            };
+            tile.setAttribute('aria-pressed', x === target);
+            if (x === target) tile.classList.add('active');
+            else if (String(code(x)) === String(msg)) tile.classList.add('match');
+          } else if (x === pick) tile.classList.add('active', good ? 'good' : 'error');
+          else if (x === answer) tile.classList.add('answer');
+          tile.innerHTML = glyph(x.bits) + '<b>' + (send ? 'A' : 'B') + (i + 1) + '</b>';
+          tile.title = x.bits.toString(16).padStart(4, '0');
+          box.append(tile);
+        });
+      }
+      Array.from(el('modes').children).forEach((b, i) =>
+        b.setAttribute('aria-pressed', i + 1 === length),
+      );
+    }
+    names.forEach((name, i) => {
+      const b = document.createElement('button');
+      b.textContent = name;
+      b.onclick = () => {
+        length = i + 1;
+        render();
+      };
+      el('modes').append(b);
+    });
+    function target(which) {
+      selected = sample().a.findIndex((x) => x.identity === sample()[which]);
+      render();
+    }
+    world.onchange = () => target('first');
+    pair.onchange = partner.onchange = noise.onchange = render;
+    el('flip').onclick = () => target('changed');
+    el('fail').onclick = () => {
+      world.selectedIndex = pair.selectedIndex = 1;
+      partner.selectedIndex = noise.selectedIndex = 0;
+      length = 4;
+      target('first');
+    };
+    target('first');
+  </script>
+</html>

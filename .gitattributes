@@ -1,0 +1,20 @@
+# Project sources use space indentation. Keep Git's default whitespace checks.
+* text=auto eol=lf whitespace=trailing-space,space-before-tab
+*.pt binary
+*.bin binary
+*.npy binary
+*.npz binary
+
+# Keep generated measurements and bundles out of the default source review.
+*.json linguist-generated=true
+*.pt linguist-generated=true
+*.bin linguist-generated=true
+*.npy linguist-generated=true
+*.npz linguist-generated=true
+/package.json linguist-generated=false
+/field.html linguist-generated=true
+/meaning.html linguist-generated=true
+/study.html linguist-generated=true
+/traces.js linguist-generated=true
+/signals-data.js linguist-generated=true
+/field/recovery.svg linguist-generated=true

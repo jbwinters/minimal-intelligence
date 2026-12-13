@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 360" role="img" aria-labelledby="title desc">
+<title id="title">Joint escape rate by round for the packed 17-weight team</title>
+<desc id="desc">Success rises, falls sharply when all four pairings change at round 33, then recovers.</desc>
+<rect width="1000" height="360" rx="16" fill="#f6f4ec"/>
+<g font-family="system-ui, sans-serif" font-size="17" fill="#183931">
+<text x="28" y="42" font-size="23" font-weight="bold">Joint escape rate</text>
+<text x="960" y="41" text-anchor="end">17 shared weights · 3,840 teams</text>
+<path d="M78 302H960" stroke="#cdd6c9"/>
+<text x="65" y="308" text-anchor="end">0%</text>
+<path d="M78 247H960" stroke="#cdd6c9"/>
+<text x="65" y="253" text-anchor="end">25%</text>
+<path d="M78 192H960" stroke="#cdd6c9"/>
+<text x="65" y="198" text-anchor="end">50%</text>
+<path d="M78 137H960" stroke="#cdd6c9"/>
+<text x="65" y="143" text-anchor="end">75%</text>
+<path d="M78 82H960" stroke="#cdd6c9"/>
+<text x="65" y="88" text-anchor="end">100%</text>
+<text x="78" y="335" text-anchor="middle">Round 1</text>
+<text x="176" y="335" text-anchor="middle">8</text>
+<text x="288" y="335" text-anchor="middle">16</text>
+<text x="400" y="335" text-anchor="middle">24</text>
+<text x="526" y="335" text-anchor="middle">33</text>
+<text x="624" y="335" text-anchor="middle">40</text>
+<text x="736" y="335" text-anchor="middle">48</text>
+<text x="848" y="335" text-anchor="middle">56</text>
+<text x="960" y="335" text-anchor="middle">64</text>
+<path d="M526 72V312" stroke="#a2391c" stroke-dasharray="4 4"/>
+<text x="526" y="60" text-anchor="middle" fill="#a2391c" font-weight="bold">Pairings change</text>
+<polygon points="78,302 78,249.58 92,236.11 106,224.71 120,211.82 134,198.36 148,185.58 162,172.58 176,161.98 190,154.82 204,142.10 218,135.97 232,130.76 246,123.71 260,116.89 274,112.14 288,110.70 302,108.01 316,104.80 330,100.56 344,99.42 358,99.19 372,98.10 386,95.12 400,93.63 414,94.83 428,92.66 442,91.97 456,91.80 470,92.54 484,91.17 498,91.45 512,91.45 526,301.83 540,250.32 554,238.18 568,223.17 582,211.14 596,197.44 610,185.70 624,176.76 638,165.36 652,154.88 666,145.82 680,139.35 694,130.81 708,123.88 722,118.84 736,115.34 750,110.42 764,106.46 778,105.09 792,104.40 806,100.73 820,98.96 834,95.98 848,96.38 862,95.86 876,95.58 890,93.63 904,93.69 918,92.77 932,90.82 946,90.94 960,92.20 960,302" fill="#0d6848" fill-opacity=".08"/>
+<polyline points="78,249.58 92,236.11 106,224.71 120,211.82 134,198.36 148,185.58 162,172.58 176,161.98 190,154.82 204,142.10 218,135.97 232,130.76 246,123.71 260,116.89 274,112.14 288,110.70 302,108.01 316,104.80 330,100.56 344,99.42 358,99.19 372,98.10 386,95.12 400,93.63 414,94.83 428,92.66 442,91.97 456,91.80 470,92.54 484,91.17 498,91.45 512,91.45 526,301.83 540,250.32 554,238.18 568,223.17 582,211.14 596,197.44 610,185.70 624,176.76 638,165.36 652,154.88 666,145.82 680,139.35 694,130.81 708,123.88 722,118.84 736,115.34 750,110.42 764,106.46 778,105.09 792,104.40 806,100.73 820,98.96 834,95.98 848,96.38 862,95.86 876,95.58 890,93.63 904,93.69 918,92.77 932,90.82 946,90.94 960,92.20" fill="none" stroke="#0d6848" stroke-width="4" stroke-linejoin="round"/>
+</g></svg>

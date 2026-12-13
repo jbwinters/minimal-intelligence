@@ -1,0 +1,8 @@
+# Separating physical density, choice count and attempt limits
+
+The prespecified two-versus-eight experiment changed all three together. The observed negative-code counts were 12/36 versus 0/36. This follow-up is prompted by those results. Keep all 36 seeds paired, with the same optimizer, active positions, geometries, random streams and even-parity pictures. Include two extra training conditions.
+
+* **Allowance** uses the two physical switches, but allows 16 attempts in each exploratory room, as in the eight-switch training condition. The count field in a packed record sets this limit and is invisible to the controller. Listeners remain restricted to one attempt.
+* **Copies** retains eight physical switches and 16 attempts. It divides the switches between two visible appearances, with four copies each. Every copy of the active appearance opens the gate. On a rule change, all four copies of the other appearance work instead. The original and alternate working positions always belong to their corresponding classes. The other physical positions were already randomly assigned. Four positive sites can shorten acquisition time. This manipulation holds site density constant while changing class multiplicity and base success probability.
+
+Use a new odd-parity evaluation bank of 576 binary and eight-way trials and the original scoring and classification procedure. Re-evaluate the few and many checkpoints there too. Contrast copies versus many for negative-code frequency as the primary follow-up. Also report allowance vs few, and copies vs allowance. All tests use training seeds as pairs. Keep the exploratory nature of these follow-ups explicit.

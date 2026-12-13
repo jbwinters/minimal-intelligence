@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Switchboard · Tiny agent replays</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --line: #344444;
+      --fg: #eff2e9;
+      --muted: #a5b6b3;
+      --live: #bdf5ad;
+      --bg: #101919;
+    }
+    body {
+      background: #0b1213;
+      color: var(--fg);
+      font:
+        15px/1.45 system-ui,
+        sans-serif;
+      margin: 0;
+    }
+    main {
+      width: min(1040px, 94%);
+      margin: 24px auto 45px;
+    }
+    header,
+    .bar,
+    .group,
+    .key,
+    .row,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header,
+    .bar,
+    .row {
+      justify-content: space-between;
+    }
+    header {
+      margin: 0 0 18px;
+      flex-wrap: wrap;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 550;
+      letter-spacing: -0.04em;
+    }
+    h2 {
+      font-size: 21px;
+      letter-spacing: -0.025em;
+      font-weight: 550;
+    }
+    p {
+      color: var(--muted);
+    }
+    small,
+    .mono,
+    b,
+    output {
+      font:
+        12px/1.5 ui-monospace,
+        monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    small {
+      display: block;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    section,
+    .box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      min-width: 0;
+    }
+    section,
+    .box {
+      padding: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    aside {
+      display: grid;
+      gap: 14px;
+    }
+    button,
+    select {
+      background: #1b2929;
+      color: var(--fg);
+      border: 1px solid #3c5050;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #c7d7cd;
+    }
+    select {
+      max-width: 100%;
+    }
+    button:disabled {
+      opacity: 0.4;
+    }
+    nav {
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    nav button {
+      font-size: 13px;
+      flex: auto;
+      white-space: nowrap;
+    }
+    nav button[aria-pressed='true'],
+    #play {
+      background: var(--live);
+      color: #142219;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    #play {
+      min-width: 80px;
+    }
+    #arena {
+      width: min(100%, 54vh);
+      display: block;
+      margin: 6px auto 14px;
+      aspect-ratio: 1;
+    }
+    #progress {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--live);
+    }
+    #caption {
+      min-height: 45px;
+      font-size: 14px;
+      margin: 6px 0 12px;
+    }
+    #event {
+      min-height: 50px;
+      font-size: 17px;
+    }
+    #status {
+      color: var(--live);
+    }
+    .row {
+      padding: 6px 0;
+      border-bottom: 1px solid #283736;
+    }
+    .row:last-child {
+      border: 0;
+    }
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--c);
+      display: inline-block;
+    }
+    .key {
+      width: 90px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    b {
+      font-size: 16px;
+      min-width: 50px;
+    }
+    .pred {
+      text-align: right;
+      width: 98px;
+      font:
+        13px ui-monospace,
+        monospace;
+    }
+    .green {
+      color: var(--live);
+    }
+    .red {
+      color: #ffab89;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 12px 0;
+    }
+    label,
+    footer {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer {
+      margin: 16px 4px;
+    }
+    #trial {
+      padding: 6px 0;
+    }
+    #scenario {
+      margin-top: 4px;
+      width: 100%;
+    }
+    #switches {
+      margin: 8px 0;
+    }
+    #buttons {
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    #buttons button,
+    #speed {
+      font-size: 14px;
+      padding: 7px 10px;
+    }
+    input {
+      accent-color: var(--live);
+    }
+    @media (max-width: 750px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      main {
+        margin-top: 12px;
+      }
+      section,
+      .box {
+        padding: 13px;
+      }
+      nav {
+        gap: 4px;
+      }
+      nav button {
+        font-size: 12px;
+        padding: 7px;
+      }
+      #arena {
+        width: min(100%, 50vh);
+      }
+      header label {
+        width: 100%;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div>
+        <small>Minimum viable intelligence &nbsp; / &nbsp; experiment 02</small>
+        <h1>Switchboard</h1>
+      </div>
+      <label>Recorded experiment<select id="scenario"></select></label>
+    </header>
+    <nav aria-label="Trial stage" id="tabs"></nav>
+    <div class="grid">
+      <section>
+        <div class="bar">
+          <small id="trial"></small
+          ><label><input type="checkbox" id="fog" /> Hide undiscovered tiles</label>
+        </div>
+        <svg id="arena" role="img" aria-label="Maze with switch positions, agent and exit"></svg>
+        <div class="bar"><output id="step"></output><output id="status"></output></div>
+        <input id="progress" type="range" min="0" value="0" aria-label="Position along route" />
+        <div class="bar" id="buttons">
+          <button id="play">Play</button><button id="back">−1</button
+          ><button id="forward">+1</button>
+          <button id="jump">Next press</button>
+          <select id="speed" aria-label="Steps per second">
+            <option value="250">4/s</option>
+            <option value="83" selected>12/s</option>
+            <option value="33">30/s</option>
+          </select>
+        </div>
+      </section>
+      <aside>
+        <div class="box">
+          <small id="who"></small>
+          <h2 id="title"></h2>
+          <p id="caption"></p>
+          <div id="event"></div>
+          <hr />
+          <div id="stats" class="mono"></div>
+        </div>
+        <div class="box">
+          <div class="bar">
+            <h2>Switch memory</h2>
+            <small>Predicted effect</small>
+          </div>
+          <div id="switches"></div>
+          <p style="font-size: 13px">
+            Colors receive a new name in each world. The last column shows what the network
+            currently predicts for each switch. A dash means it is uncertain.
+          </p>
+        </div>
+      </aside>
+    </div>
+    <footer>
+      The white ring marks the agent. The square gate opens when the right switch is pressed. Each
+      recording uses frozen weights. Compare the same room under <em>Same rule</em> and
+      <em>Rule flips</em>, then give the listener the corrected word or the stale one. These are
+      recorded PyTorch runs, including failures. Select a different experiment to compare models on
+      the same world.
+    </footer>
+  </main>
+  <script src="traces.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const colors = [
+      '#549bff',
+      '#ff984b',
+      '#9bdd48',
+      '#b992ff',
+      '#ff709d',
+      '#43dddf',
+      '#ffda57',
+      '#a3b2ca',
+    ];
+    const labels = [
+      'Scout',
+      'Listener',
+      'Same rule',
+      'Rule flips',
+      'Correction',
+      'Stale word',
+      'Silence',
+      'No pooling',
+    ];
+    const titles = [
+      'Find the working switch',
+      'Follow a single word',
+      'Test the remembered rule',
+      'Recover after a change',
+      'Listen to the correction',
+      'Replay the outdated word',
+      'Try without a message',
+      'Remove shared confidence',
+    ];
+    const info = [
+      'Explore a new maze. Try switches until the gate opens, reach it and tell another agent which switch worked.',
+      'A fresh listener gets the same naming lesson and just one word from the scout. Its maze is different and only one press is allowed.',
+      'The scout enters a new room with the memory it had at the end of the first maze. The working color stays the same.',
+      'Same starting memory, same room. The old switch now fails. The scout must find another and revise its message.',
+      'A fresh listener uses the revised message in a fourth maze. It gets one press.',
+      'Exactly the same listener and fourth maze as Correction. Only the message has changed.',
+      'Repeat the first listener trial with the naming lesson alone. There is still only one chance.',
+      'Each color can still recognize a word, but cannot tell that another color already matches it. Watch for premature presses.',
+    ];
+    const name = (i) => (i == null ? 'silence' : '“' + traces.words[i] + '”');
+    let stage = 0,
+      t = 0,
+      timer = null,
+      C,
+      R;
+    for (const [i, c] of traces.cases.entries()) {
+      const option = document.createElement('option');
+      option.textContent = [
+        c.params.toLocaleString('en-US') + ' weights',
+        c.varied ? 'varied' : 'short',
+        c.trail ? 'footprints' : c.lesson.length + ' switches',
+        '#' + c.world,
+      ].join(' · ');
+      $('scenario').append(option);
+    }
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      $('play').textContent = t === R.path.length - 1 ? 'Replay' : 'Play';
+    }
+    function choose(k) {
+      C = traces.cases[$('scenario').selectedIndex];
+      stage = k < C.runs.length ? k : 0;
+      R = C.runs[stage];
+      t = 0;
+      stop();
+      $('tabs').replaceChildren();
+      C.runs.forEach((_, i) => {
+        const b = document.createElement('button');
+        b.textContent = labels[i];
+        b.setAttribute('aria-pressed', i === stage);
+        b.onclick = () => choose(i);
+        $('tabs').append(b);
+      });
+      $('trial').textContent = 'World ' + C.world + '  /  ' + R.side + ' × ' + R.side;
+      $('who').textContent = R.listener
+        ? 'Received ' + name(R.heard)
+        : 'Scout  /  ' + (stage ? 'Prior memory' : 'New memory');
+      $('title').textContent = titles[stage];
+      $('caption').textContent = info[stage];
+      $('progress').max = R.path.length - 1;
+      render();
+    }
+    function draw(tests) {
+      const n = R.side,
+        seen = new Set(),
+        xy = (p) => [(p % n) + 0.5, Math.floor(p / n) + 0.5];
+      const pos = R.path[t],
+        moves = R.path.slice(0, t + 1);
+      for (const p of moves) for (const a of [0, 1, -1, n, -n]) seen.add(p + a);
+      const visible = (p) => seen.has(p) || !$('fog').checked;
+      let svg = '<rect width="100%" height="100%" rx=".5" fill="#1d2b2c"/>';
+      for (const p of R.ground) {
+        const [x, y] = xy(p);
+        if (visible(p))
+          svg +=
+            '<rect x="' +
+            (x - 0.495) +
+            '" y="' +
+            (y - 0.495) +
+            '" width=".99" height=".99" rx=".1" fill="' +
+            (seen.has(p) ? '#577571' : '#35494b') +
+            '"/>';
+      }
+      svg +=
+        '<polyline fill="none" stroke="#c3e2cf" opacity=".6" stroke-linejoin="round" stroke-width=".105" points="' +
+        moves.map((p) => xy(p).join(',')).join(' ') +
+        '"/>';
+      R.buttons.forEach((p, i) => {
+        if (!visible(p)) return;
+        const [x, y] = xy(p);
+        svg +=
+          '<circle cx="' +
+          x +
+          '" cy="' +
+          y +
+          '" r=".28" fill="' +
+          colors[i] +
+          '"><title>' +
+          traces.colors[i] +
+          ' · ' +
+          traces.words[C.lesson[i]] +
+          '</title></circle>';
+        if (tests.some((a) => a[1] === i && !a[2]))
+          svg +=
+            '<path d="M' +
+            (x - 0.14) +
+            ' ' +
+            (y - 0.14) +
+            'l.28 .28m0 -.28l-.28 .28" stroke="#0c1413" stroke-width=".08"/>';
+      });
+      if (visible(R.door)) {
+        const [x, y] = xy(R.door);
+        svg +=
+          '<rect x="' +
+          (x - 0.3) +
+          '" y="' +
+          (y - 0.3) +
+          '" width=".60" height=".60" fill="' +
+          (tests.some((a) => a[2]) ? '#bdf5ad' : '#101919') +
+          '" stroke="#bdf5ad" stroke-width=".08" rx=".07"/>';
+      }
+      const [x, y] = xy(pos);
+      svg +=
+        '<circle cx="' +
+        x +
+        '" cy="' +
+        y +
+        '" r=".40" stroke="#fff" stroke-width=".105" fill="none"/>';
+      $('arena').setAttribute('viewBox', '0 0 ' + n + ' ' + n);
+      $('arena').innerHTML = svg;
+    }
+    function render() {
+      const tests = R.tests.filter((a) => a[0] <= t),
+        last = tests.at(-1),
+        end = t === R.path.length - 1;
+      draw(tests);
+      $('progress').value = t;
+      $('step').textContent = 'Step ' + t + ' / ' + (R.path.length - 1);
+      $('status').textContent = end
+        ? R.escaped
+          ? 'Escaped'
+          : 'Failed'
+        : last?.[2]
+          ? 'Gate open'
+          : 'Gate locked';
+      $('status').style.color = end && !R.escaped ? '#ffab89' : '';
+      $('back').disabled = t === 0;
+      $('forward').disabled = $('jump').disabled = end;
+      $('jump').textContent = R.tests.length === tests.length ? 'Finish' : 'Next press';
+      let text = R.listener
+        ? R.heard == null
+          ? 'No word received.'
+          : 'Following ' + name(R.heard) + '.'
+        : 'Searching for a switch.';
+      if (last)
+        text =
+          'Step ' +
+          last[0] +
+          ' · ' +
+          traces.colors[last[1]] +
+          (last[2] ? ' opened the gate.' : ' had no effect.');
+      if (end && R.escaped)
+        text = R.listener
+          ? 'Reached the gate on one press.'
+          : 'Escaped. The scout sent ' + name(R.word) + '.';
+      if (end && !R.escaped)
+        text = R.listener
+          ? 'The listener did not escape. ' +
+            (last ? 'It tried ' + traces.colors[last[1]] + '.' : '')
+          : 'The scout did not escape. No message was sent.';
+      $('event').textContent = text;
+      const belief = R.beliefs[tests.length];
+      $('switches').innerHTML = belief
+        .map(
+          (v, i) =>
+            '<div class="row"><span class="key"><i class="dot" style="--c:' +
+            colors[i] +
+            '"></i>' +
+            traces.colors[i] +
+            '</span><b>' +
+            traces.words[C.lesson[i]] +
+            '</b><span class="pred ' +
+            ['', 'green', 'red'][v] +
+            '">' +
+            ['—', 'opens', 'fails'][v] +
+            '</span></div>',
+        )
+        .join('');
+      $('stats').textContent =
+        tests.length +
+        (tests.length === 1 ? ' press' : ' presses') +
+        ' · seed ' +
+        C.seed +
+        ' · ' +
+        (C.trail ? 'footprints' : 'mapped routes');
+      if (end || !timer) stop();
+    }
+    function go(step) {
+      stop();
+      t = Math.max(0, Math.min(R.path.length - 1, step));
+      render();
+    }
+    function start() {
+      if (t === R.path.length - 1) t = 0;
+      if (R.path.length < 2) return;
+      $('play').textContent = 'Pause';
+      timer = setInterval(() => {
+        t++;
+        render();
+      }, +$('speed').value);
+      render();
+    }
+    $('scenario').onchange = () => choose(stage);
+    $('play').onclick = () => (timer ? stop() : start());
+    $('speed').onchange = () => {
+      if (timer) {
+        stop();
+        start();
+      }
+    };
+    $('back').onclick = () => go(t - 1);
+    $('forward').onclick = () => go(t + 1);
+    $('progress').oninput = (e) => go(+e.target.value);
+    $('jump').onclick = () => go(R.tests.find((a) => a[0] > t)?.[0] ?? R.path.length - 1);
+    $('fog').onchange = render;
+    choose(0);
+  </script>
+</html>

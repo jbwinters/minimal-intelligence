@@ -1,0 +1,5 @@
+# Replication and storage
+
+Scores from the first no-lesson trials used the best validation reward out of ten motor runs at each size. Run every one of the same 30 checkpoints on another set of 480 independent teams over 64 rounds each, including a complete change at round 33. Report model-to-model variation separately from a bootstrap interval over team histories for the validation choices. There is only one learned association rule here, selected from its own training histories. It is reused everywhere.
+
+The original five-escape benchmark revealed a precision failure for the 34-parameter actor. Independently rounding each coefficient on a fixed eight-bit scale could destroy the decision boundary of a threshold. Use only the network to find compact integer thresholds that duplicate its responses on all discrete sensor inputs. Check the whole input grid rather than fitting a few trajectories. Quantize movement logits separately. Compare compressed and original networks on the same new no-lesson bank. File sizes must exclude no bytes from the packed payload. The decoder, simulator, mutable state and execution code are separate from the payload.

@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Two strangers, four signals · Switchboard</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f6f4ec;
+        --card: #fffef9;
+        --ink: #19332e;
+        --sub: #51645c;
+        --line: #d4dacf;
+        --green: #157451;
+        --rose: #ae4028;
+        --amber: #f8c75a;
+        --mono: ui-monospace, 'Cascadia Code', monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--paper);
+        margin: 0;
+        color: var(--ink);
+        font:
+          15px/1.48 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(1096px, 94%);
+        margin: 22px auto 40px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #357ac6;
+        outline-offset: 3px;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.45;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font: 575 clamp(31px, 4.2vw, 54px)/1.08 system-ui;
+        letter-spacing: -0.055em;
+      }
+      h2 {
+        font: 620 19px/1.25 system-ui;
+        letter-spacing: -0.025em;
+      }
+      p,
+      footer {
+        color: var(--sub);
+      }
+      .kicker,
+      .lab,
+      .cap,
+      .tag,
+      .micro,
+      .tiny {
+        font: 600 12px/1.45 var(--mono);
+        letter-spacing: 0.035em;
+      }
+      .kicker,
+      .cap,
+      .lab {
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+      }
+      .row,
+      .lab,
+      .brand,
+      .blockhead,
+      .boardhead,
+      .toolbar,
+      .transport,
+      .controls,
+      .title,
+      .numbers,
+      .legend,
+      .memoryhead {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .lab,
+      .blockhead,
+      .boardhead,
+      .title,
+      .memoryhead {
+        justify-content: space-between;
+      }
+      .lab {
+        padding-bottom: 13px;
+        border-bottom: 1px solid #bec9bc;
+        margin-bottom: 18px;
+        color: var(--sub);
+      }
+      .brand svg {
+        color: var(--green);
+        width: 30px;
+        height: 25px;
+      }
+      .tag {
+        padding: 6px 10px;
+        border-radius: 99px;
+        background: #e5ebde;
+        color: #295a44;
+      }
+      .title {
+        margin-bottom: 7px;
+      }
+      .intro {
+        max-width: 810px;
+        font-size: 16px;
+      }
+      .controls {
+        margin: 20px 0 13px;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .controls > label,
+      .controls .stack {
+        display: grid;
+        gap: 4px;
+        min-width: 0;
+      }
+      .cap,
+      .kicker {
+        color: var(--sub);
+        font-size: 11px;
+      }
+      select,
+      button,
+      .seed {
+        display: inline-flex;
+        background: var(--card);
+        border: 1px solid #bcc9be;
+        min-height: 38px;
+        padding: 7px 13px;
+        border-radius: 9px;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 550;
+      }
+      button:hover:not(:disabled),
+      select:hover {
+        border-color: var(--green);
+        box-shadow: 0 1px 1px #1a342314;
+      }
+      .controls label:first-child select {
+        min-width: 200px;
+      }
+      .seed {
+        padding: 0;
+        overflow: hidden;
+      }
+      .seed input {
+        border: 0;
+        width: 74px;
+        padding: 6px 7px 6px 12px;
+        background: transparent;
+        font: 14px var(--mono);
+        border-radius: 6px;
+      }
+      .seed button {
+        border: 0;
+        border-left: 1px solid var(--line);
+        border-radius: 0;
+        min-height: 36px;
+        background: #eaf0e6;
+      }
+      #reset {
+        margin-left: auto;
+        align-self: end;
+        background: none;
+      }
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: 19px;
+        background: var(--card);
+        padding: 17px 20px;
+      }
+      .blocks {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 19px;
+      }
+      .blockhead {
+        font-size: 13px;
+        font-weight: 650;
+        margin: 0 0 9px;
+      }
+      .blockhead span:last-child {
+        font: 12px var(--mono);
+      }
+      .ticks {
+        display: grid;
+        grid-template-columns: repeat(32, 1fr);
+        gap: 3px;
+      }
+      .ticks button {
+        border: 0;
+        min-height: 24px;
+        min-width: 0;
+        padding: 0;
+        border-radius: 3px;
+        position: relative;
+        outline-offset: 2px;
+      }
+      .ticks button:hover {
+        transform: translateY(-3px);
+      }
+      .ticks button[aria-pressed='true'] {
+        outline: 2px solid var(--ink);
+      }
+      .ticks button[aria-pressed='true']::after {
+        content: '';
+        position: absolute;
+        bottom: -9px;
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-bottom: 5px solid var(--ink);
+      }
+      .hit {
+        background: #439475;
+      }
+      .miss {
+        background: repeating-linear-gradient(
+          135deg,
+          #e68d65,
+          #e68d65 3px,
+          #f2ad8a 3px,
+          #f2ad8a 5px
+        );
+      }
+      .legend {
+        gap: 17px;
+        font-size: 12px;
+        color: var(--sub);
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      .legend i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        margin-right: 6px;
+      }
+      .legend span:last-child {
+        margin-left: auto;
+      }
+      .transport {
+        margin: 17px 0 13px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .numbers {
+        gap: 6px;
+      }
+      .numbers button {
+        padding: 6px;
+        width: 35px;
+        min-height: 35px;
+        font-size: 17px;
+      }
+      #round {
+        min-width: 118px;
+        text-align: center;
+        font: 600 16px var(--mono);
+      }
+      .toolbar {
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .toolbar button {
+        font-size: 13px;
+        min-height: 33px;
+        padding: 6px 10px;
+        background: transparent;
+      }
+      .boards {
+        display: grid;
+        grid-template-columns: 1fr minmax(210px, 0.72fr) 1fr;
+        align-items: start;
+        gap: 20px;
+      }
+      .boardhead {
+        margin: 0 0 11px;
+      }
+      .boardhead b {
+        font: 600 12px var(--mono);
+        background: #e8eee5;
+        border-radius: 20px;
+        padding: 6px 10px;
+      }
+      canvas {
+        background: #203d36;
+        width: 100%;
+        aspect-ratio: 1/1;
+        display: block;
+        border-radius: 11px;
+      }
+      .note {
+        font-size: 13px;
+        margin: 9px 0 0;
+        color: var(--sub);
+        line-height: 1.4;
+      }
+      .center {
+        align-self: center;
+        text-align: center;
+        padding: 4px 0;
+      }
+      .center h2 {
+        font-size: 23px;
+        margin: 9px 0 6px;
+        letter-spacing: -0.04em;
+      }
+      .center > p {
+        font-size: 14px;
+        text-wrap: pretty;
+        max-width: 34em;
+        margin: auto;
+      }
+      #message {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        justify-content: center;
+        margin: 9px auto 7px;
+      }
+      .signal {
+        display: grid;
+        place-content: center;
+        min-width: 38px;
+        min-height: 43px;
+        background: #f0f1e7;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        font: 600 18px var(--mono);
+        color: #657568;
+      }
+      .signal.said {
+        background: var(--amber);
+        border-color: #c39335;
+        color: #402f09;
+        box-shadow: 0 3px 0 #d6aa54;
+      }
+      .channel {
+        margin: 14px auto;
+        color: var(--sub);
+        min-height: 21px;
+        font: 12px var(--mono);
+      }
+      #result {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border-radius: 99px;
+        font: 650 13px system-ui;
+        padding: 6px 13px;
+      }
+      .good {
+        background: #e0f3e5;
+        color: var(--green);
+      }
+      .bad {
+        background: #fce6dc;
+        color: var(--rose);
+      }
+      .neutral {
+        background: #ecefe9;
+        color: var(--sub);
+      }
+      .playback {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        margin-top: 16px;
+        padding: 15px 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+      #play {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+        min-width: 112px;
+      }
+      #seek {
+        min-width: 0;
+        flex: 1;
+        accent-color: var(--green);
+        cursor: ew-resize;
+      }
+      #action {
+        font: 12px var(--mono);
+        min-width: 75px;
+        text-align: right;
+      }
+      .check {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        font-size: 13px;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      input[type='checkbox'] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--green);
+        cursor: pointer;
+      }
+      .memoryhead {
+        margin-top: 18px;
+        flex-wrap: wrap;
+      }
+      .memoryhead .row {
+        flex-wrap: wrap;
+      }
+      .tabs {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #f3f4ed;
+        padding: 3px;
+        display: flex;
+      }
+      .tabs button {
+        min-height: 28px;
+        padding: 4px 10px;
+        border: 0;
+        background: none;
+        font: 600 13px system-ui;
+        color: var(--sub);
+        border-radius: 6px;
+      }
+      .tabs button[aria-pressed='true'] {
+        background: #fff;
+        box-shadow: 0 1px 4px #143b2a33;
+        color: var(--ink);
+      }
+      .memory {
+        display: grid;
+        grid-template-columns: 1fr minmax(200px, 0.72fr) 1fr;
+        gap: 20px;
+        align-items: center;
+        margin: 12px 0;
+      }
+      table {
+        width: 100%;
+        border-spacing: 4px;
+        table-layout: fixed;
+        font: 13px var(--mono);
+      }
+      th {
+        font-weight: 550;
+        color: var(--sub);
+      }
+      th,
+      td {
+        text-align: center;
+        height: 23px;
+      }
+      th svg,
+      td svg {
+        vertical-align: middle;
+      }
+      td {
+        background: #edefe9;
+        border-radius: 5px;
+        color: #859188;
+        font-weight: 600;
+      }
+      td.on {
+        background: #dceee0;
+        color: #246744;
+      }
+      td.focus {
+        box-shadow: inset 0 0 0 2px #d49a1a;
+      }
+      table .head {
+        font: 650 11px var(--mono);
+        color: var(--sub);
+        letter-spacing: 0.01em;
+      }
+      .memory .key {
+        padding: 0 2px;
+        font-size: 13px;
+      }
+      .key b {
+        display: block;
+        margin-bottom: 7px;
+      }
+      .sub {
+        color: var(--sub);
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding-top: 14px;
+        margin-top: 13px;
+      }
+      summary {
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      details p {
+        font-size: 14px;
+        max-width: 85ch;
+        margin-top: 10px;
+      }
+      code {
+        font-family: var(--mono);
+        color: var(--green);
+        word-break: break-all;
+      }
+      footer {
+        font-size: 13px;
+        margin: 18px 2px;
+      }
+      @media (max-width: 860px) {
+        .boards,
+        .memory {
+          gap: 12px;
+        }
+        .panel {
+          padding: 15px;
+        }
+        #reset {
+          margin-left: 0;
+        }
+        .controls {
+          gap: 10px;
+        }
+        .title {
+          align-items: flex-start;
+        }
+        .playback {
+          flex-wrap: wrap;
+        }
+        .center h2 {
+          font-size: 20px;
+        }
+        .signal {
+          min-width: 34px;
+        }
+        .boardhead b {
+          font-size: 11px;
+          padding: 4px 7px;
+        }
+      }
+      @media (max-width: 740px) {
+        .boards,
+        .memory {
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+        .center,
+        .memory .key {
+          grid-column: 1/-1;
+          grid-row: 2;
+        }
+        .center {
+          padding: 5px;
+        }
+        .center h2 {
+          margin: 7px 0;
+        }
+        .channel {
+          margin: 7px auto;
+        }
+        .signal {
+          min-height: 34px;
+        }
+        .blocks {
+          grid-template-columns: 1fr;
+          gap: 17px;
+        }
+        .intro {
+          font-size: 14px;
+        }
+        .ticks {
+          gap: 2px;
+        }
+        .tag {
+          font-size: 11px;
+          letter-spacing: 0;
+        }
+        .controls {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .controls label:first-child select {
+          min-width: 0;
+        }
+        .controls select,
+        .controls .stack {
+          width: 100%;
+        }
+        select,
+        #reset {
+          padding: 6px 7px;
+          font-size: 13px;
+          max-width: 100%;
+        }
+        .controls .stack .seed {
+          justify-content: space-between;
+        }
+        .legend {
+          gap: 9px;
+        }
+        .legend span:last-child {
+          margin: 0;
+          width: 100%;
+        }
+        .lab {
+          font-size: 10px;
+          letter-spacing: 0;
+        }
+        .numbers {
+          width: 100%;
+          justify-content: space-between;
+        }
+        .toolbar {
+          width: 100%;
+          justify-content: center;
+        }
+        .boardhead {
+          display: grid;
+          gap: 4px;
+          justify-items: start;
+        }
+        h2 {
+          font-size: 16px;
+        }
+        .boardhead b {
+          padding: 0;
+          background: none;
+          color: var(--sub);
+        }
+        .note {
+          font-size: 12px;
+        }
+        .playback {
+          gap: 9px;
+        }
+        #play {
+          min-width: 85px;
+          padding: 7px 9px;
+        }
+        #seek {
+          flex-basis: 40%;
+        }
+        .memoryhead {
+          gap: 8px;
+        }
+        .memoryhead .row {
+          gap: 5px;
+        }
+        .micro {
+          font-size: 11px;
+        }
+        .memory {
+          gap: 6px;
+        }
+        table {
+          border-spacing: 2px;
+          font-size: 11px;
+        }
+        td,
+        th {
+          padding: 0;
+        }
+        table .head {
+          font-size: 8px;
+        }
+        .panel {
+          padding: 13px 10px;
+        }
+        .title {
+          display: block;
+        }
+        .kicker {
+          font-size: 10px;
+        }
+      }
+      @media (max-width: 740px) {
+        #reset {
+          grid-column: 1/-1;
+          min-height: 31px;
+        }
+        .controls .stack {
+          justify-self: stretch;
+        }
+      }
+      @media (max-width: 410px) {
+        main {
+          width: 95%;
+          margin-top: 13px;
+        }
+        .intro {
+          font-size: 13px;
+        }
+        .brand {
+          gap: 5px;
+        }
+        .lab {
+          margin-bottom: 12px;
+        }
+        .controls {
+          gap: 8px;
+        }
+        .seed input {
+          width: 55px;
+        }
+        .seed button {
+          padding: 5px 7px;
+        }
+        #seek {
+          flex-basis: 28%;
+        }
+        .toolbar button {
+          font-size: 12px;
+          padding: 5px;
+        }
+        .memory .key {
+          margin-top: 9px;
+        }
+        .tag {
+          font-size: 10px;
+          padding: 5px 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="lab">
+        <div class="brand">
+          <svg viewBox="0 0 30 25" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M0 0h9v9H0zM0 12h9v9H0zM12 12h9v9h-9zM12 0h9v9h-9zM24 6h6v9h-6z"
+            /></svg
+          >Switchboard &nbsp; / &nbsp; 04
+        </div>
+        <span class="tag" id="bytes"></span>
+      </header>
+      <div class="title"><h1>Two strangers, four signals</h1></div>
+      <p class="intro">
+        A scout finds the working switch. Its partner gets one signal and one press in a different
+        maze. Their switches look different, and neither starts with a dictionary.
+      </p>
+      <div class="controls">
+        <label
+          ><span class="cap">Shared model</span
+          ><select id="model">
+            <optgroup label="Full motor controller">
+              <option value="40">40 weights · 2 tile bits</option>
+              <option value="30">30 weights · 1 tile bit</option>
+              <option value="22">22 weights · no marks</option>
+            </optgroup>
+            <optgroup label="Symmetric motor controller">
+              <option value="s22">22 weights · 2 tile bits</option>
+              <option value="s17">17 weights · 1 tile bit</option>
+              <option value="s14">14 weights · no marks</option>
+            </optgroup>
+          </select></label
+        >
+        <label
+          ><span class="cap">Conditions</span
+          ><select id="mode">
+            <option value="normal">Normal</option>
+            <option value="shuffle">Shuffle signals</option>
+            <option value="silence">One fixed signal</option>
+            <option value="no_feedback">No feedback</option>
+            <option value="mask_pool">Hide commitment</option>
+          </select></label
+        >
+        <label
+          ><span class="cap">Switch pairing</span
+          ><select id="change">
+            <option value="yes">Change at round 33</option>
+            <option value="no">Keep throughout</option>
+          </select></label
+        >
+        <div class="stack">
+          <label class="cap" for="seed">World seed</label>
+          <div class="seed">
+            <input id="seed" type="number" min="0" max="999999" value="2" /><button id="new">
+              New
+            </button>
+          </div>
+        </div>
+        <button id="reset">Reset lab</button>
+      </div>
+      <section class="panel" aria-label="Run results">
+        <div class="blocks">
+          <div>
+            <div class="blockhead">
+              <span>01–32 &nbsp; First encounters</span><span id="scoreA"></span>
+            </div>
+            <div class="ticks" id="first"></div>
+          </div>
+          <div>
+            <div class="blockhead"><span id="secondLabel"></span><span id="scoreB"></span></div>
+            <div class="ticks" id="second"></div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="hit"></i>Both escaped</span><span><i class="miss"></i>Miss</span
+          ><span>Select any round to inspect it.</span>
+        </div>
+      </section>
+      <div class="transport">
+        <div class="numbers">
+          <button id="prev" aria-label="Previous round">←</button><span id="round"></span
+          ><button id="next" aria-label="Next round">→</button>
+        </div>
+        <div class="toolbar">
+          <button data-jump="0">First try</button><button data-jump="31">Round 32</button
+          ><button data-jump="32">Round 33</button><button data-jump="63">Final round</button>
+        </div>
+      </div>
+      <section class="panel" aria-label="Agents and memory">
+        <div class="boards">
+          <section>
+            <div class="boardhead">
+              <h2>Scout</h2>
+              <b id="scoutInfo"></b>
+            </div>
+            <canvas
+              width="800"
+              height="800"
+              id="left"
+              role="img"
+              aria-label="Scout maze and movement"
+            ></canvas>
+            <p class="note" id="leftNote"></p>
+          </section>
+          <section class="center">
+            <div class="kicker">One signal</div>
+            <div id="message"></div>
+            <div class="channel" id="channel"></div>
+            <div id="result"></div>
+            <h2 id="title"></h2>
+            <p id="explain"></p>
+          </section>
+          <section>
+            <div class="boardhead">
+              <h2>Listener</h2>
+              <b id="listenerInfo"></b>
+            </div>
+            <canvas
+              width="800"
+              height="800"
+              id="right"
+              role="img"
+              aria-label="Listener maze and movement"
+            ></canvas>
+            <p class="note" id="rightNote"></p>
+          </section>
+        </div>
+        <div class="playback">
+          <button id="play">▶ Replay</button>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            id="seek"
+            aria-label="Action within this round"
+            value="1"
+          />
+          <span id="action"></span>
+          <label class="check"><input type="checkbox" id="target" checked />Show solution</label>
+          <label class="check"><input type="checkbox" id="marks" />Show marks</label>
+        </div>
+        <div class="memoryhead">
+          <div class="row">
+            <h2>Inside the agents</h2>
+            <span class="micro sub">16 bits per table</span>
+          </div>
+          <div class="tabs" aria-label="Matrix snapshot">
+            <button id="before">Before round</button><button id="after">After round</button>
+          </div>
+        </div>
+        <div class="memory">
+          <div id="sendTable"></div>
+          <div class="key">
+            <b id="update"></b>
+            <p>
+              Each agent takes the first available option in its row. A dot means available. A dash
+              rules it out. The gold outline marks this round’s choice.
+            </p>
+          </div>
+          <div id="hearTable"></div>
+        </div>
+        <details>
+          <summary>How to read the experiment</summary>
+          <p>
+            The small pictures are switches. A ring shows the working switch to you alone. The
+            square with the arrow is the exit. The trail is drawn for you, too. Each agent senses
+            legal turns, local marks and the tile it stands on. The agents sample turns from a
+            learned distribution and may write a mark when they leave a tile.
+          </p>
+          <p>
+            The scout records a new picture when it reports it. The listener fills its catalogue in
+            encounter order. If it requests a slot it has never seen, it keeps moving until that
+            slot fills. The two agents exchange one of four public symbols. The syllables shown here
+            are labels for you. After a press, both get one bit saying whether the gate opened.
+          </p>
+          <p>
+            A success reserves the selected column for that row. A miss on an already committed
+            choice releases all reservations. Compare rounds 32 and 33, then switch to
+            <b>Hide commitment</b>. The old associations now prevent recovery. Change the seed to
+            see how much time it takes a new pair to agree.
+          </p>
+          <p id="storage"></p>
+          <p>
+            The smaller controllers use equal left and right turn preferences, and a simpler write
+            rule. The two 22-weight controllers differ in what they spend those weights on. Only one
+            can leave marks.
+          </p>
+          <p>
+            These rooms are generated in your browser. Each seed is one illustration. The published
+            measurements use separate test banks. This is a toy communication task with an explicit
+            catalogue and structured memory.
+          </p>
+          <p>Model bytes &nbsp; <code id="payload"></code></p>
+        </details>
+      </section>
+      <footer>
+        Switchboard · Local execution. No network requests. No changes to the learned weights.
+      </footer>
+    </main>
+    <script>
+      const weights = __MODELS__;
+      /*ENGINE*/
+      /*INTERFACE*/
+    </script>
+  </body>
+</html>

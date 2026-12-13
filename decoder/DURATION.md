@@ -1,0 +1,7 @@
+# Does extra training help the small decoder?
+
+At 3,200 steps the separate-token stream was near chance on all widths. The event model could be much better on familiar dictionaries than on withheld mappings. Test whether a larger optimization budget changes these findings. This is a follow-up after seeing the earlier test results. Use fresh query streams for this comparison. Keep every data point. There is no selection on the new test bank.
+
+Take the existing five frozen models per width 8, 16, 32 on stationary training. Continue each for 12,800 additional updates of 64 random logs, using the next draws from the training generators. Restart AdamW at a reduced rate and apply a short warmup and final cosine decay. Endpoints correspond to 1×, 2×, 3× and 5× the previous update count. Compare the regular event and stream models with a third arm starting from the same stream checkpoint but training only the two outcome logits at the relevant positions after step 3,200. It retains the full interleaved input. Evaluate all three on new familiar and withheld dictionary trials, with 24 rounds per team, at each endpoint. Record training loss, choice accuracy, last-eight reward and complete mapping recovery. A lower loss on the observed histories need not correspond to a better policy.
+
+Primary question is whether the familiar-to-novel gap in the event model shrinks between endpoints, keeping size and seed paired. Inspect each width separately. Check for rescue of ordinary or masked streams. A failure would apply to this optimizer, dataset and budget only.

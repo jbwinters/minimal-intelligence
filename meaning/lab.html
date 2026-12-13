@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Can one bit change its mind? · Switchboard</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --paper: #f6f4ec;
+        --card: #fffef9;
+        --ink: #19332e;
+        --sub: #4c645b;
+        --line: #d4dacf;
+        --green: #157451;
+        --red: #ab3d27;
+        --mono: ui-monospace, 'Cascadia Code', monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--paper);
+        margin: 0;
+        color: var(--ink);
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(1020px, 94%);
+        margin: 22px auto 36px;
+      }
+      header,
+      .row,
+      .top,
+      .at,
+      .hero,
+      .controls,
+      .edit,
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      header,
+      .top,
+      .hero,
+      .at {
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid #bec9bc;
+        padding-bottom: 13px;
+        margin-bottom: 20px;
+      }
+      span,
+      button,
+      select {
+        font-variant-numeric: tabular-nums;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font: 580 clamp(34px, 4.6vw, 52px)/1.08 system-ui;
+        letter-spacing: -0.059em;
+      }
+      h2 {
+        font: 620 19px/1.25 system-ui;
+        letter-spacing: -0.03em;
+      }
+      p,
+      footer {
+        color: var(--sub);
+      }
+      header,
+      .key,
+      .top small,
+      th,
+      .tag,
+      .numbers {
+        font: 600 11px/1.4 var(--mono);
+        letter-spacing: 0.08em;
+        color: var(--sub);
+        text-transform: uppercase;
+      }
+      header {
+        font-size: 12px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+      .brand i {
+        width: 31px;
+        height: 23px;
+        display: inline-block;
+        border-left: 6px solid var(--green);
+        border-right: 6px solid var(--green);
+        position: relative;
+      }
+      .brand i:before {
+        content: '';
+        width: 6px;
+        background: var(--green);
+        height: 11px;
+        bottom: 0;
+        position: absolute;
+        left: 6px;
+      }
+      .tag {
+        background: #e4ebdf;
+        border-radius: 22px;
+        padding: 7px 12px;
+      }
+      .intro {
+        max-width: 790px;
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 10px 0 16px;
+      }
+      button,
+      select {
+        font: 560 14px system-ui;
+        color: inherit;
+        background: var(--card);
+        border: 1px solid #bac8bb;
+        border-radius: 8px;
+        cursor: pointer;
+        padding: 8px 12px;
+        min-height: 38px;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--green);
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #357ac6;
+        outline-offset: 3px;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.48;
+      }
+      .controls,
+      .actions,
+      .edit {
+        flex-wrap: wrap;
+      }
+      .controls {
+        gap: 13px;
+        margin-bottom: 14px;
+      }
+      .controls label {
+        display: grid;
+        gap: 4px;
+      }
+      .actions {
+        margin-left: auto;
+        align-self: end;
+        gap: 7px;
+      }
+      #half {
+        background: #164c3c;
+        color: white;
+        border-color: #164c3c;
+      }
+      section,
+      .card {
+        background: var(--card);
+        border-radius: 17px;
+        padding: 18px 20px;
+        border: 1px solid var(--line);
+        min-width: 0;
+      }
+      .top {
+        margin-bottom: 13px;
+      }
+      .top b {
+        font: 600 13px var(--mono);
+      }
+      .tape {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .block {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 4px;
+      }
+      .block button {
+        display: grid;
+        gap: 3px;
+        justify-items: center;
+        align-items: center;
+        font: 600 12px var(--mono);
+        min-height: 56px;
+        border: 0;
+        outline-offset: 1px;
+        border-radius: 7px;
+        padding: 5px 0;
+        min-width: 0;
+      }
+      .block button b {
+        font-size: 16px;
+      }
+      .block button[aria-pressed='true'] {
+        outline: 2px solid var(--ink);
+        box-shadow: inset 0 0 0 1px var(--card);
+      }
+      .block button[aria-pressed='true']:focus-visible {
+        outline-color: #357ac6;
+      }
+      .hit {
+        background: #d7ede1;
+        color: #115c41;
+      }
+      .miss {
+        background: #fbe0d5;
+        color: #983a21;
+      }
+      .quiet {
+        background: repeating-linear-gradient(
+          135deg,
+          #ecede7,
+          #ecede7 5px,
+          #e5e7df 5px,
+          #e5e7df 9px
+        );
+        color: #435751;
+      }
+      .block button:hover {
+        transform: translateY(-2px);
+      }
+      .legend {
+        display: flex;
+        gap: 19px;
+        margin-top: 11px;
+        font-size: 13px;
+        color: var(--sub);
+        flex-wrap: wrap;
+      }
+      .legend b {
+        font-family: var(--mono);
+      }
+      .legend span:last-child {
+        margin-left: auto;
+      }
+      .edit {
+        justify-content: space-between;
+        padding: 15px 2px;
+        gap: 8px;
+      }
+      .edit button {
+        min-width: 36px;
+        min-height: 34px;
+        padding: 5px 10px;
+      }
+      .edit .row {
+        gap: 7px;
+      }
+      .edit label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #step {
+        font: 600 16px var(--mono);
+        text-align: center;
+        min-width: 104px;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+      }
+      .pred {
+        margin: 15px 0 8px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+      .pred > div {
+        padding: 11px 13px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        display: grid;
+        gap: 2px;
+      }
+      .pred b {
+        font-size: 24px;
+        letter-spacing: -0.04em;
+      }
+      .pred .picked {
+        background: #eef4e8;
+        border-color: #81a38c;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 14px 0 8px;
+        text-align: left;
+      }
+      th,
+      td {
+        padding: 6px;
+        border-bottom: 1px solid #e1e5da;
+      }
+      td {
+        font: 13px var(--mono);
+      }
+      td:first-child {
+        font: 500 13px system-ui;
+      }
+      td:last-child,
+      th:last-child {
+        text-align: right;
+      }
+      th:nth-child(2) {
+        width: 42%;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: 1fr 53px;
+        gap: 6px;
+        align-items: center;
+        text-align: right;
+      }
+      .bar i {
+        height: 9px;
+        background: #e5e9df;
+        display: block;
+        border-radius: 3px;
+      }
+      .bar em {
+        background: #538b72;
+        height: 100%;
+        border-radius: 3px;
+        display: block;
+      }
+      .active {
+        background: #fff1c7;
+      }
+      .hint {
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      .card.dark {
+        background: #183b33;
+        color: #fcfff9;
+        border-color: #183b33;
+      }
+      .dark p,
+      .dark .key {
+        color: #c7dace;
+      }
+      #story {
+        font-size: 15px;
+        margin-top: 13px;
+        min-height: 43px;
+      }
+      .meter {
+        background: #264b40;
+        border-radius: 12px;
+        padding: 13px 15px;
+        margin: 13px 0 9px;
+      }
+      .at {
+        font: 500 14px var(--mono);
+        padding: 6px 0;
+        gap: 4px;
+      }
+      .at span {
+        font: 14px system-ui;
+      }
+      .at b {
+        font-weight: 550;
+        color: white;
+      }
+      .at + .at {
+        border-top: 1px solid #416255;
+      }
+      .at:last-child b {
+        color: #ffdb7a;
+        font-weight: 700;
+      }
+      #next {
+        font-size: 20px;
+        letter-spacing: -0.03em;
+        margin: 13px 0 5px;
+        color: #ffdc82;
+        font-weight: 600;
+      }
+      details {
+        font-size: 14px;
+        margin-top: 14px;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details p {
+        margin: 8px 0;
+        max-width: 850px;
+      }
+      footer {
+        margin-top: 12px;
+        font-size: 12px;
+      }
+      code {
+        font-family: var(--mono);
+      }
+      @media (max-width: 830px) {
+        .actions {
+          margin-left: 0;
+        }
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .card {
+          padding: 16px;
+        }
+        .pred {
+          margin-top: 10px;
+        }
+        .legend span:last-child {
+          margin-left: 0;
+        }
+        .legend {
+          gap: 7px 16px;
+        }
+      }
+      @media (max-width: 620px) {
+        .tape {
+          grid-template-columns: 1fr;
+          gap: 7px;
+        }
+        .block button {
+          min-height: 44px;
+          padding: 4px 0;
+          font-size: 11px;
+        }
+        .block button b {
+          font-size: 14px;
+        }
+        section {
+          padding: 14px;
+        }
+        header {
+          font-size: 11px;
+        }
+        .controls {
+          gap: 9px;
+        }
+        .controls label {
+          flex: auto;
+        }
+        select {
+          max-width: 100%;
+          padding: 7px;
+        }
+        .controls select {
+          min-width: 0;
+        }
+        .actions {
+          width: 100%;
+        }
+        .actions button {
+          flex: 1;
+          padding: 7px 5px;
+        }
+        .tag {
+          font-size: 10px;
+        }
+        .intro {
+          font-size: 15px;
+        }
+        .top {
+          margin-bottom: 10px;
+        }
+        .top h2 {
+          font-size: 17px;
+        }
+        .edit select {
+          min-width: 150px;
+          flex: 1;
+        }
+        .edit label {
+          width: 100%;
+        }
+        .edit .row {
+          width: 100%;
+          justify-content: center;
+        }
+        .bar {
+          grid-template-columns: 1fr 47px;
+          gap: 3px;
+        }
+        td {
+          padding: 6px 3px;
+          font-size: 12px;
+        }
+        th {
+          font-size: 10px;
+          padding: 6px 3px;
+        }
+        td:first-child {
+          font-size: 12px;
+        }
+        .at {
+          font-size: 13px;
+        }
+        .at span {
+          font-size: 13px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        .pred .key {
+          font-size: 10px;
+        }
+        .pred > div {
+          padding: 10px;
+        }
+        .brand {
+          gap: 7px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="brand"><i></i>Switchboard / Language</span><span class="tag">Offline lab</span>
+      </header>
+      <h1>Can one bit change its mind?</h1>
+      <p class="intro">
+        A stranger points to one of two switches. At first the signal means “choose this one.” On
+        round 9 it means “choose the other one.” The listener only sees whether its own choice
+        worked. Try <strong>Use ±0.5</strong> to see why the same model can learn again.
+      </p>
+      <div class="controls">
+        <label
+          ><span class="key">Learned weights</span
+          ><select id="model">
+            <option value="unit">6 · fixed gain</option>
+            <option value="learned" selected>7 · learned gain</option>
+            <option value="bias">13 · gain and biases</option>
+          </select></label
+        >
+        <label
+          ><span class="key">Memory</span
+          ><select id="memory">
+            <option value="1">One bit · ±1</option>
+            <option value="0.5">One bit · ±0.5</option>
+            <option value="0">Continuous</option>
+          </select></label
+        >
+        <label
+          ><span class="key">Seed</span
+          ><select id="seed"></select
+        ></label>
+        <div class="actions">
+          <button id="full">Use ±1</button><button id="half">Use ±0.5</button
+          ><button id="reset">Reset demo</button>
+        </div>
+      </div>
+      <section aria-label="Illustrative history">
+        <div class="top">
+          <h2>Sixteen choices</h2>
+          <b id="score"></b>
+        </div>
+        <div class="tape">
+          <div class="block" id="left"></div>
+          <div class="block" id="right"></div>
+        </div>
+        <div class="legend">
+          <span><b style="color: #157451">✓</b> Hit</span
+          ><span><b style="color: #983a21">×</b> Miss</span><span>Striped tiles have no signal</span
+          ><span>Choose a round to inspect or edit it</span>
+        </div>
+      </section>
+      <div class="edit">
+        <div class="row">
+          <button id="prev" aria-label="Previous round">←</button><span id="step"></span
+          ><button id="nextRound" aria-label="Next round">→</button>
+        </div>
+        <label
+          ><span class="key">Hidden rule this round</span
+          ><select id="world">
+            <option>Follow the signal</option>
+            <option>Avoid the signal</option>
+            <option>No signal, hit</option>
+            <option>No signal, miss</option>
+          </select></label
+        >
+      </div>
+      <div class="split">
+        <div class="card">
+          <h2>Before the result</h2>
+          <div class="pred">
+            <div id="pa"><span class="key">Hit if following</span><b id="pf"></b></div>
+            <div id="pb"><span class="key">Hit if avoiding</span><b id="pv"></b></div>
+          </div>
+          <p class="hint" id="choice"></p>
+          <table aria-label="Next event probability and learned value">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Probability</th>
+                <th>Weight</th>
+              </tr>
+            </thead>
+            <tbody id="events"></tbody>
+          </table>
+          <p class="hint">
+            The six next-event probabilities sum to 100% before rounding. The highlighted row is
+            what actually happened. Each action’s hit estimate uses only its two possible results.
+          </p>
+        </div>
+        <div class="card dark" aria-live="polite">
+          <h2>After the result</h2>
+          <p id="story"></p>
+          <div class="meter">
+            <div class="at"><span>Prior memory</span><b id="before"></b></div>
+            <div class="at"><span>× Recurrent gain</span><b id="gain"></b></div>
+            <div class="at"><span>Carried evidence</span><b id="carry"></b></div>
+            <div class="at"><span>+ Event weight</span><b id="input"></b></div>
+            <div class="at"><span>After tanh</span><b id="raw"></b></div>
+            <div class="at"><span>New memory</span><b id="new"></b></div>
+          </div>
+          <p id="next"></p>
+          <p class="hint" id="why"></p>
+        </div>
+      </div>
+      <details>
+        <summary>How the model works</summary>
+        <p>
+          The same six numbers serve as input weights and output weights. Before acting, the
+          listener multiplies each by its hidden state, adds a bias if present and applies softmax.
+          It chooses the action with the larger predicted chance of a hit. With no signal it takes
+          the first switch and gets an independent result.
+        </p>
+        <p>
+          Each result becomes one token. The update is
+          <code>tanh(gain × memory + token weight)</code>. With one bit the listener keeps only the
+          sign, represented by the selected pair of values. Zero goes to the negative value. A
+          continuous model starts at zero. The six-weight model uses a fixed gain of one. The
+          thirteen-weight version adds six learned output biases.
+        </p>
+        <p>
+          The model trained by predicting the next event in random action histories with a stable
+          convention. The example above is editable and includes a surprise reversal. All 60 sets of
+          weights come from training runs. The chosen sequence illustrates the mechanism and does
+          not estimate average success.
+        </p>
+      </details>
+      <footer>
+        All predictions run on this device. Editing an earlier round recalculates every subsequent
+        choice. The weights stay frozen.
+      </footer>
+    </main>
+    <script>
+      const models = __MODELS__;
+      /*LAB*/
+      /*VIEW*/
+    </script>
+  </body>
+</html>
